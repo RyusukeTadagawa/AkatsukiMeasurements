@@ -1,7 +1,10 @@
 # CakePHP specific files #
 ##########################
 /config/app.php
+/config/bootstrap.php
 /config/.env
+/webroot/.htaccess
+/webroot/web/DBcommon/DBconnect.php
 /logs/*
 /tmp/*
 /vendor/*

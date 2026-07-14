@@ -1,0 +1,24 @@
+SetEnvIf User-Agent "Googlebot" ng_ua
+SetEnvIf User-Agent "bingbot" ng_ua
+
+order Allow,Deny
+Allow from all
+Deny from env=ng_ua
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # --- ngrok 対策：ngrok からのアクセスは HTTPS とみなす ---
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https
+    RewriteRule .* - [E=NGROK_HTTPS:1]
+
+    # --- HTTPS 強制リダイレクト（ただし ngrok の場合は除外） ---
+    RewriteCond %{HTTPS} off
+    RewriteCond %{ENV:NGROK_HTTPS} !=1
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+    # --- CakePHP の通常ルーティング ---
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
